@@ -18,17 +18,14 @@
                     <th class="pb-2">Start</th>
                     <th class="pb-2">End</th>
                     <th class="pb-2">Actions</th>
+                    <th class="pb-2">Communities</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($events as $event)
                     <tr class="border-t align-top">
                             <td class="py-3 flex items-start gap-3">
-                                @if($event->thumbnail)
-                                    <img src="{{ asset('storage/' . $event->thumbnail) }}" alt="" class="w-14 h-10 object-cover rounded" />
-                                @else
-                                    <div class="w-14 h-10 bg-gray-100 rounded"></div>
-                                @endif
+                                <img src="{{ $event->thumbnail_url }}" alt="" class="w-14 h-10 object-cover rounded" />
                                 <div>
                                     <div class="font-semibold">{{ $event->title }}</div>
                                     @if($event->description)
@@ -41,11 +38,22 @@
                             <td class="py-3">{{ $event->start_date }}</td>
                             <td class="py-3">{{ $event->end_date }}</td>
                             <td class="py-3 text-right">
-                                @if((auth()->user() && (auth()->user()->is_admin ?? false)) || Gate::allows('update', $event))
+                                @can('update', $event)
                                     <a href="{{ route('events.edit', $event->id) }}" class="px-2 py-1 bg-blue-600 text-white rounded mr-2">Edit</a>
-                                @endif
+                                @endcan
 
                                 <button wire:click.prevent="confirmDelete('{{ $event->id }}')" class="px-2 py-1 bg-red-600 text-white rounded">Delete</button>
+                            </td>
+                            <td class="py-3">
+                                @if($event->communities && $event->communities->count())
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach($event->communities as $c)
+                                            <a href="{{ route('communities.show', $c) }}" class="px-2 py-1 bg-gray-100 rounded text-sm hover:bg-gray-200 transition cursor-pointer">{{ $c->name }}</a>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    -
+                                @endif
                             </td>
                         </tr>
                 @endforeach

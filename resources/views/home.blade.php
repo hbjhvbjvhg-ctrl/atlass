@@ -335,6 +335,144 @@
     </div>
 </main>
 
+<!-- Events Section -->
+<section id="events" class="events-section">
+    <div class="container mx-auto px-8 py-12">
+        <div class="text-center">
+            <h2 class="events-title">Upcoming Events</h2>
+            <p class="events-subtitle">Join our community events and connect with fellow book lovers</p>
+        </div>
+
+        @if($events->count() > 0)
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
+                @foreach($events as $event)
+                    <div class="event-card">
+                        <div class="event-image-container">
+                            <img src="{{ $event->thumbnail_url }}" alt="{{ $event->title }}" class="event-image">
+                            <div class="event-date">
+                                <span class="event-day">{{ \Carbon\Carbon::parse($event->start_date)->format('d') }}</span>
+                                <span class="event-month">{{ \Carbon\Carbon::parse($event->start_date)->format('M') }}</span>
+                            </div>
+                        </div>
+                        <div class="event-content">
+                            <h3 class="event-title">{{ $event->title }}</h3>
+                            <p class="event-description">{{ \Illuminate\Support\Str::limit($event->description, 120) }}</p>
+                            
+                            <div class="event-meta">
+                                <i class="fas fa-clock"></i>
+                                <span>{{ \Carbon\Carbon::parse($event->start_date)->format('M d, Y H:i') }}</span>
+                            </div>
+                            
+                            <div class="event-meta">
+                                <i class="fas fa-users"></i>
+                                <span>{{ $event->communities->count() }} Communities</span>
+                            </div>
+
+                            <div class="mt-4 flex space-x-3">
+                                <a href="{{ route('home.events.show', $event) }}" class="event-button">
+                                    <i class="fas fa-info-circle mr-2"></i>View Details
+                                </a>
+                                @if($event->communities->count() > 0)
+                                    <button onclick="showCommunities('{{ $event->id }}')" 
+                                            class="event-button bg-gradient-to-r from-purple-500 to-pink-500">
+                                        <i class="fas fa-users mr-2"></i>Communities
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Communities Modal -->
+                    <div id="communities-modal-{{ $event->id }}" 
+                         class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4"
+                         onclick="if(event.target === this) hideCommunities('{{ $event->id }}')">
+                        <div class="bg-white rounded-xl max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+                            <div class="p-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h3 class="text-2xl font-bold text-gray-800">Communities for {{ $event->title }}</h3>
+                                    <button onclick="hideCommunities('{{ $event->id }}')" 
+                                            class="text-gray-500 hover:text-gray-700">
+                                        <i class="fas fa-times text-2xl"></i>
+                                    </button>
+                                </div>
+                                
+                                @if($event->communities->count() > 0)
+                                    <ul class="space-y-4">
+                                        @foreach($event->communities as $community)
+                                            <li class="border-b border-gray-100 pb-4 last:border-0 last:pb-0">
+                                                <div class="flex items-center justify-between">
+                                                    <div class="flex-1 min-w-0">
+                                                        <h4 class="text-lg font-medium text-gray-900 truncate">
+                                                            {{ $community->name }}
+                                                        </h4>
+                                                        <div class="flex items-center text-sm text-gray-500 mt-1">
+                                                            <i class="fas fa-users mr-1"></i>
+                                                            <span id="member-count-{{ $community->id }}">
+                                                                {{ $community->members_count ?? 0 }} members
+                                                            </span>
+                                                            <span class="mx-2">•</span>
+                                                            <i class="fas fa-comments mr-1"></i>
+                                                            {{ $community->discussions_count ?? 0 }} discussions
+                                                        </div>
+                                                    </div>
+                                                    <div class="ml-4 flex-shrink-0">
+                                                        @auth
+                                                            @if(auth()->user()->isMemberOf($community))
+                                                                <div class="flex space-x-2">
+                                                                    <a href="{{ route('communities.show', $community) }}" 
+                                                                       class="text-xs px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 transition-colors">
+                                                                        <i class="fas fa-comments"></i> Join Discussion
+                                                                    </a>
+                                                                </div>
+                                                            @else
+                                                                <button onclick="joinCommunity('{{ $community->id }}', '{{ $community->slug }}')" 
+                                                                        id="join-btn-{{ $community->id }}"
+                                                                        class="text-xs px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                                                                    <i class="fas fa-user-plus"></i> Join Community
+                                                                </button>
+                                                            @endif
+                                                        @else
+                                                            <a href="{{ route('login') }}" 
+                                                               class="text-xs px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+                                                                <i class="fas fa-sign-in-alt"></i> Login to Join
+                                                            </a>
+                                                        @endauth
+                                                    </div>
+                                                </div>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @else
+                                    <p class="text-gray-500 text-center py-4">No communities assigned to this event.</p>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            
+            <div class="events-cta">
+                <a href="#events" class="events-cta-button">
+                    <i class="fas fa-calendar-week mr-2"></i>
+                    View All Events
+                </a>
+            </div>
+        @else
+            <div class="no-events">
+                <div class="no-events-icon">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <h3 class="no-events-text">No upcoming events at the moment</h3>
+                <p class="text-white opacity-80 mb-4">Check back later for new events and activities</p>
+                <a href="#events" class="events-cta-button">
+                    <i class="fas fa-history mr-2"></i>
+                    View Past Events
+                </a>
+            </div>
+        @endif
+    </div>
+</section>
+
 <!-- Section Livres -->
 <section id="books" class="books-section">
     <div class="container mx-auto px-8" style="max-width: 1400px; position: relative; z-index: 2;">
@@ -523,6 +661,110 @@
     @push('scripts')
         <script src="{{ asset('assets/js/home/app.js') }}"></script>
         <script src="{{ asset('assets/js/home/scroll-animation.js') }}"></script>
+        
+        <script>
+            // Communities modal functions
+            function showCommunities(eventId) {
+                document.getElementById('communities-modal-' + eventId).style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            function hideCommunities(eventId) {
+                document.getElementById('communities-modal-' + eventId).style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+
+            // Close modals when clicking outside
+            document.addEventListener('click', function(event) {
+                const modals = document.querySelectorAll('[id^="communities-modal-"]');
+                modals.forEach(modal => {
+                    if (event.target === modal) {
+                        const eventId = modal.id.replace('communities-modal-', '');
+                        hideCommunities(eventId);
+                    }
+                });
+            });
+
+            // Toggle Community Membership (Join/Leave)
+            async function joinCommunity(communityId, communitySlug) {
+                const button = document.getElementById('join-btn-' + communityId);
+                const originalText = button.innerHTML;
+                const isJoining = button.classList.contains('bg-blue-600');
+                
+                // Disable button and show loading state
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + (isJoining ? 'Joining...' : 'Leaving...');
+                
+                try {
+                    const response = await fetch('/communities/' + communitySlug + '/join', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json'
+                        },
+                        credentials: 'same-origin'
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        // Update member count
+                        const memberCountSpan = document.getElementById('member-count-' + communityId);
+                        memberCountSpan.innerHTML = '<i class="fas fa-user"></i> ' + data.member_count + ' members';
+                        
+                        if (data.is_member) {
+                            // User just joined - show "Join Discussion" link
+                            const buttonContainer = button.parentElement;
+                            buttonContainer.innerHTML = `
+                                <a href="/communities/${communitySlug}" class="text-xs px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 transition-colors">
+                                    <i class="fas fa-comments"></i> Join Discussion
+                                </a>
+                                <button onclick="joinCommunity('${communityId}', '${communitySlug}')" 
+                                        id="join-btn-${communityId}"
+                                        class="text-xs px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition-colors">
+                                    <i class="fas fa-sign-out-alt"></i> Leave
+                                </button>
+                            `;
+                            showNotification('Successfully joined the community! Check your email for details.', 'success');
+                        } else {
+                            // User just left - show "Join Community" button
+                            button.classList.remove('bg-red-600', 'hover:bg-red-700');
+                            button.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                            button.innerHTML = '<i class="fas fa-user-plus"></i> Join Community';
+                            button.disabled = false;
+                            showNotification('Successfully left the community.', 'success');
+                        }
+                    } else {
+                        if (response.status === 422) {
+                            showNotification(data.message, 'error');
+                        } else {
+                            throw new Error('Failed to toggle community membership');
+                        }
+                        button.disabled = false;
+                        button.innerHTML = originalText;
+                    }
+                } catch (error) {
+                    console.error('Error toggling community membership:', error);
+                    button.disabled = false;
+                    button.innerHTML = originalText;
+                    showNotification('Failed to update community membership. Please try again.', 'error');
+                }
+            }
+            
+            // Show notification function
+            function showNotification(message, type = 'success') {
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg text-white transition-all ' + 
+                    (type === 'success' ? 'bg-green-500' : 'bg-red-500');
+                notification.innerHTML = '<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-circle') + ' mr-2"></i>' + message;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
         
         <script>
             function openBorrowModal(bookId, bookTitle, bookAuthor) {

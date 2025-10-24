@@ -101,4 +101,10 @@ class User extends Authenticatable implements CanResetPasswordContract
     {
         return (bool) $this->is_admin;
     }
+        public function communities()
+    {
+        return $this->belongsToMany(Community::class)
+            ->withPivot(['role'])
+            ->withTimestamps();
+    }
 }

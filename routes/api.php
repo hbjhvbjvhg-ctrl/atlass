@@ -26,3 +26,15 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 // Event API removed to avoid exposing /api/events routes
+// Event API removed to avoid exposing /api/events routes
+
+// Community API Routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/communities', [CommunityApiController::class, 'index']);
+    Route::get('/communities/{community}', [CommunityApiController::class, 'show']);
+    Route::post('/communities', [CommunityApiController::class, 'store']);
+    Route::put('/communities/{community}', [CommunityApiController::class, 'update']);
+    Route::delete('/communities/{community}', [CommunityApiController::class, 'destroy']);
+    Route::post('/communities/{community}/join', [CommunityApiController::class, 'join']);
+    Route::post('/communities/{community}/leave', [CommunityApiController::class, 'leave']);
+});
